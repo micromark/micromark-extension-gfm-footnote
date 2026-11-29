@@ -522,7 +522,18 @@ function tokenizeDefinitionContinuation(effects, ok, nok) {
   /// ```
   //
   // Either a blank line, which is okay, or an indented thing.
-  return effects.check(blankLine, ok, effects.attempt(indent, ok, nok))
+  // On a blank line, consume up to the definition’s indent, like list items
+  // do, so that it does not end up in content such as code.
+  return effects.check(
+    blankLine,
+    factorySpace(
+      effects,
+      ok,
+      'gfmFootnoteDefinitionIndent',
+      constants.tabSize + 1
+    ),
+    effects.attempt(indent, ok, nok)
+  )
 }
 
 /** @type {Exiter} */
